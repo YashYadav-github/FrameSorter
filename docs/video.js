@@ -1,5 +1,6 @@
 import { scoreFrame } from './metrics.js';
 import { makeTimeline } from './timeline.js';
+import { makePngMovie } from './png-movie.js';
 
 const library = 'https://cdn.jsdelivr.net/npm/mediabunny@1.66.6/dist/bundles/mediabunny.mjs';
 const frameBudget = 256 * 1024 * 1024;
@@ -28,14 +29,15 @@ function previewSize(width, height) {
   return [width, height].map(value => Math.max(2, 2 * Math.floor(value * shrink / 2)));
 }
 
-function toJpeg(canvas) {
-  if (canvas.convertToBlob) return canvas.convertToBlob({ type: 'image/jpeg', quality: 0.92 });
+function saveFrame(canvas, lossless) {
+  const type = lossless ? 'image/png' : 'image/jpeg';
+  if (canvas.convertToBlob) return canvas.convertToBlob({ type, quality: 0.92 });
   return new Promise((resolve, reject) => {
-    canvas.toBlob(blob => blob ? resolve(blob) : reject(new Error('Could not save a frame.')), 'image/jpeg', 0.92);
+    canvas.toBlob(blob => blob ? resolve(blob) : reject(new Error('Could not save a frame.')), type, 0.92);
   });
 }
 
-async function collectFrames(media, track, selected, width, height, signal, update) {
+async function collectFrames(media, track, selected, width, height, lossless, signal, update) {
   const sink = new media.CanvasSink(track, { width, height, fit: 'fill', poolSize: 1 });
   const needed = new Set(selected);
   const saved = new Map();
@@ -44,7 +46,7 @@ async function collectFrames(media, track, selected, width, height, signal, upda
   for await (const frame of sink.canvases()) {
     signal.throwIfAborted();
     if (needed.has(index)) {
-      const blob = await toJpeg(frame.canvas);
+      const blob = await saveFrame(frame.canvas, lossless);
       bytes += blob.size;
       if (bytes > frameBudget) {
         throw new Error('This clip needs too much browser memory. Use a shorter clip, higher speed or the Python version.');
@@ -103,8 +105,9 @@ async function encodeFrames(media, saved, selected, width, height, fps, signal, 
   return { blob: new Blob([output.target.buffer], { type: `video/${extension}` }), extension };
 }
 
-export async function sortVideo(file, { metric, fps, speed }, signal, update) {
-  if (!('VideoDecoder' in globalThis && 'VideoEncoder' in globalThis)) {
+export async function sortVideo(file, { metric, fps, speed, quality }, signal, update) {
+  const lossless = quality === 'lossless';
+  if (!('VideoDecoder' in globalThis) || (!lossless && !('VideoEncoder' in globalThis))) {
     throw new Error('This page needs WebCodecs. Open it over HTTPS in a current Chromium browser.');
   }
   const media = await import(library);
@@ -116,9 +119,15 @@ export async function sortVideo(file, { metric, fps, speed }, signal, update) {
     const analysis = await analyzeFrames(media, track, metric, signal, update);
     const rate = fps || analysis.fps;
     const selected = makeTimeline(analysis.scores, analysis.seconds, rate, speed);
-    const [width, height] = previewSize(await track.getDisplayWidth(), await track.getDisplayHeight());
+    const dimensions = [await track.getDisplayWidth(), await track.getDisplayHeight()];
+    const [width, height] = lossless ? dimensions : previewSize(...dimensions);
     update('Preparing frames…', 0);
-    const frames = await collectFrames(media, track, selected, width, height, signal, update);
+    const frames = await collectFrames(media, track, selected, width, height, lossless, signal, update);
+    signal.throwIfAborted();
+    if (lossless) {
+      update('Writing lossless MOV…');
+      return { ...makePngMovie(selected.map(index => frames.get(index)), width, height, rate), count: selected.length };
+    }
     update('Encoding video…', 0);
     const output = await encodeFrames(media, frames, selected, width, height, rate, signal, update);
     return { ...output, count: selected.length, seconds: selected.length / rate };

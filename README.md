@@ -6,7 +6,12 @@ Make a silent video with its frames reordered from darkest to brightest or from 
 
 Open the GitHub Pages site, choose a video, pick a sort, and click **Sort video**. Enter a positive number for output FPS and playback speed. Decimals work for both, such as `29.97` FPS and `2.5`× speed. Leave FPS blank to use the source's average FPS. Speed defaults to `1`×, and values below `1` slow the video down.
 
-The page reads the selected file locally and exports a silent MP4 when H.264 encoding is available, with WebM as a fallback. Start with a short H.264 MP4 in Chrome or Edge. The browser page uses WebCodecs and loads a pinned version of [Mediabunny](https://mediabunny.dev/) from jsDelivr. It needs HTTPS or localhost, and it caps output dimensions at 1280×720. Use the Python version for long or high-resolution inputs.
+Choose an export quality before sorting:
+
+- **Compressed video** saves a smaller, silent H.264 MP4 or WebM and fits the video within 1280×720.
+- **Full quality** saves the selected frames at their source display size as lossless PNG in a silent MOV. This preserves the browser's decoded 8-bit RGB pixels. The MOV can be much larger and is available as a download for a compatible player or editor.
+
+The page reads the selected file locally. Start with a short H.264 MP4 in Chrome or Edge. The browser page uses WebCodecs and loads a pinned version of [Mediabunny](https://mediabunny.dev/) from jsDelivr. It needs HTTPS or localhost. Use Python for long clips or source files that exceed browser memory.
 
 To run locally from the repository root:
 
@@ -36,7 +41,15 @@ Least to most yellow, 60 fps, twice as fast:
 python -m frame_sorter input.mp4 yellow.mp4 --sort yellow --fps 60 --speed 2
 ```
 
-Use `--duration` instead of `--speed` to specify output seconds. Use `--end` to stop reading at a source timestamp, in seconds. Run `python -m frame_sorter --help` for the options. Output paths must be new `.mp4` files.
+Use `--duration` instead of `--speed` to specify output seconds. Use `--end` to stop reading at a source timestamp, in seconds. Run `python -m frame_sorter --help` for the options.
+
+Compressed MP4 is the Python default. To preserve the selected frames at their original decoded dimensions, export a lossless RGB PNG MOV:
+
+```sh
+python -m frame_sorter input.mp4 yellow.mov --sort yellow --quality lossless
+```
+
+Lossless export preserves the RGB values produced during decoding and conversion. Screen resolution, bit depth, and frame selection still depend on the input and the timing settings. Choose a new output path with the matching extension.
 
 ## How it works
 

@@ -33,6 +33,7 @@ form.addEventListener('submit', async event => {
   }
   const options = {
     metric: document.querySelector('#metric').value,
+    quality: document.querySelector('#quality').value,
     fps,
     speed,
   };
@@ -51,11 +52,19 @@ form.addEventListener('submit', async event => {
     job.signal.throwIfAborted();
     if (resultUrl) URL.revokeObjectURL(resultUrl);
     resultUrl = URL.createObjectURL(output.blob);
-    preview.src = resultUrl;
+    preview.hidden = output.extension === 'mov';
+    if (preview.hidden) {
+      preview.removeAttribute('src');
+      preview.load();
+    } else {
+      preview.src = resultUrl;
+    }
     download.href = resultUrl;
-    download.download = `${file.name.replace(/\.[^.]+$/, '')}-${options.metric}.${output.extension}`;
+    const suffix = preview.hidden ? '-lossless' : '';
+    download.download = `${file.name.replace(/\.[^.]+$/, '')}-${options.metric}${suffix}.${output.extension}`;
     result.hidden = false;
     status.textContent = `Done. ${output.count.toLocaleString()} frames, ${output.seconds.toFixed(2)} seconds.`;
+    if (preview.hidden) status.textContent += ' Download the lossless MOV to play it in a compatible player.';
   } catch (error) {
     status.textContent = job.signal.aborted ? 'Cancelled.' : error.message;
   } finally {

@@ -27,13 +27,20 @@
         <label>Playback speed (×)
           <input id="speed" type="number" inputmode="decimal" step="any" min="0" value="1" required>
         </label>
+        <label>Export quality
+          <select id="quality" required>
+            <option value="" selected disabled>Choose export quality</option>
+            <option value="compressed">Compressed video (smaller file)</option>
+            <option value="lossless">Full quality (lossless MOV)</option>
+          </select>
+        </label>
       </div>
       <div class="actions">
         <button id="start" type="submit">Sort video</button>
         <button id="cancel" type="button" hidden>Cancel</button>
       </div>
     </form>
-    <p class="note">Your browser processes the video locally and exports a silent file. Use a short clip for the browser demo.</p>
+    <p class="note">The video stays on your device. Exports are silent. Full-quality files keep the frame size and can be much larger.</p>
     <progress id="progress" max="1" hidden aria-label="Video processing progress"></progress>
     <p id="status" role="status"></p>
     <section id="result" hidden aria-label="Sorted video">

@@ -30,10 +30,12 @@ def positive_number(value):
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Sort a video by brightness or yellow and save a silent MP4.")
+    parser = argparse.ArgumentParser(description="Sort a video by brightness or yellow and save a silent video.")
     parser.add_argument("input", type=Path)
     parser.add_argument("output", type=Path)
     parser.add_argument("--sort", choices=METRICS, default="brightness")
+    parser.add_argument("--quality", choices=("compressed", "lossless"), default="compressed",
+                        help="Compressed H.264 .mp4 (default) or full-size lossless PNG .mov.")
     parser.add_argument("--fps", type=positive_rate, help="Output FPS, or omit to use source FPS.")
     parser.add_argument("--source-fps", type=positive_rate, help="Override source FPS if needed.")
     timing = parser.add_mutually_exclusive_group()
@@ -45,8 +47,10 @@ def main():
     args = parser.parse_args()
     if not args.input.is_file():
         parser.error(f"Input file does not exist: {args.input}")
-    if args.output.suffix.lower() != ".mp4" or args.output.exists():
-        parser.error("Choose a new .mp4 output path.")
+    lossless = args.quality == "lossless"
+    suffix = ".mov" if lossless else ".mp4"
+    if args.output.suffix.lower() != suffix or args.output.exists():
+        parser.error(f"Choose a new {suffix} output path for {args.quality} quality.")
     try:
         original_fps = args.source_fps or source_fps(args.ffprobe, args.input)
         fps = args.fps or original_fps
@@ -55,7 +59,7 @@ def main():
         selected = make_timeline(scores, original_fps, fps, args.speed, args.duration)
         print(f"Encoding {len(selected):,} frames from {len(scores):,} scores at {fps} fps…", flush=True)
         args.output.parent.mkdir(parents=True, exist_ok=True)
-        encode(args.ffmpeg, args.input, args.output, selected, fps, args.end)
+        encode(args.ffmpeg, args.input, args.output, selected, fps, args.end, lossless=lossless)
     except (OSError, ValueError, subprocess.CalledProcessError) as error:
         parser.exit(1, f"Frame Sorter: {error}\n")
     print(f"Saved {args.output} ({len(selected) / float(fps):.3f} seconds).")
