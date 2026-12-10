@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Frame Sorter</title>
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <main>
+    <h1>Frame Sorter</h1>
+    <p>Reorder the frames in a video by brightness or yellow.</p>
+    <form id="sort-form">
+      <label for="video-file">Video file</label>
+      <input id="video-file" type="file" accept="video/*,.mkv,.mp4,.mov,.webm" required>
+      <div class="settings">
+        <label>Sort by
+          <select id="metric">
+            <option value="brightness">Brightness (dark to bright)</option>
+            <option value="yellow">Yellow (least to most)</option>
+          </select>
+        </label>
+        <label>Output FPS
+          <select id="fps">
+            <option value="">Same as source</option>
+            <option value="24">24</option>
+            <option value="30">30</option>
+            <option value="60">60</option>
+          </select>
+        </label>
+        <label>Playback speed
+          <select id="speed">
+            <option value="1">1× (same length)</option>
+            <option value="2">2×</option>
+            <option value="5">5×</option>
+            <option value="10">10×</option>
+            <option value="30">30×</option>
+          </select>
+        </label>
+      </div>
+      <div class="actions">
+        <button id="start" type="submit">Sort video</button>
+        <button id="cancel" type="button" hidden>Cancel</button>
+      </div>
+    </form>
+    <p class="note">Your browser processes the video locally and exports a silent file. Use a short clip for the browser demo.</p>
+    <progress id="progress" max="1" hidden aria-label="Video processing progress"></progress>
+    <p id="status" role="status"></p>
+    <section id="result" hidden aria-label="Sorted video">
+      <video id="preview" controls playsinline preload="metadata"></video>
+      <a id="download" download>Download sorted video</a>
+    </section>
+  </main>
+</body>
+</html>
