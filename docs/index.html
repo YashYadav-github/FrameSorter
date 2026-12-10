@@ -22,21 +22,10 @@
           </select>
         </label>
         <label>Output FPS
-          <select id="fps">
-            <option value="">Same as source</option>
-            <option value="24">24</option>
-            <option value="30">30</option>
-            <option value="60">60</option>
-          </select>
+          <input id="fps" type="number" inputmode="decimal" step="any" min="0" placeholder="Same as source">
         </label>
-        <label>Playback speed
-          <select id="speed">
-            <option value="1">1× (same length)</option>
-            <option value="2">2×</option>
-            <option value="5">5×</option>
-            <option value="10">10×</option>
-            <option value="30">30×</option>
-          </select>
+        <label>Playback speed (×)
+          <input id="speed" type="number" inputmode="decimal" step="any" min="0" value="1" required>
         </label>
       </div>
       <div class="actions">

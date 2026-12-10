@@ -2,6 +2,8 @@ import { sortVideo } from './video.js';
 
 const form = document.querySelector('#sort-form');
 const fileInput = document.querySelector('#video-file');
+const fpsInput = document.querySelector('#fps');
+const speedInput = document.querySelector('#speed');
 const start = document.querySelector('#start');
 const cancel = document.querySelector('#cancel');
 const progress = document.querySelector('#progress');
@@ -17,10 +19,22 @@ form.addEventListener('submit', async event => {
   event.preventDefault();
   const file = fileInput.files[0];
   if (!file || job) return;
+  const fps = fpsInput.value === '' ? undefined : fpsInput.valueAsNumber;
+  const speed = speedInput.valueAsNumber;
+  if (fps !== undefined && (!Number.isFinite(fps) || fps <= 0)) {
+    status.textContent = 'Enter an FPS above zero or leave it blank for source FPS.';
+    fpsInput.focus();
+    return;
+  }
+  if (!Number.isFinite(speed) || speed <= 0) {
+    status.textContent = 'Enter a playback speed above zero.';
+    speedInput.focus();
+    return;
+  }
   const options = {
     metric: document.querySelector('#metric').value,
-    fps: Number(document.querySelector('#fps').value),
-    speed: Number(document.querySelector('#speed').value),
+    fps,
+    speed,
   };
   job = new AbortController();
   start.disabled = true;

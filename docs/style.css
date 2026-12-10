@@ -5,7 +5,7 @@ form { margin-top: 1.5rem; padding: 1rem; border: 1px solid #bbb; }
 label { display: block; font-weight: 600; }
 input, select, button { font: inherit; }
 input[type=file] { max-width: 100%; }
-select { display: block; width: 100%; margin-top: 0.25rem; padding: 0.3rem; }
+select, input[type=number] { display: block; box-sizing: border-box; width: 100%; margin-top: 0.25rem; padding: 0.3rem; }
 .settings { display: grid; grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); gap: 0.8rem; margin: 1rem 0; }
 .actions { display: flex; gap: 0.5rem; }
 button { padding: 0.3rem 0.7rem; cursor: pointer; }

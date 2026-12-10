@@ -4,7 +4,7 @@ Make a silent video with its frames reordered from darkest to brightest or from 
 
 ## Browser
 
-Open the GitHub Pages site, choose a video, pick a sort, and click **Sort video**. The output FPS controls how many frames play per second. Playback speed controls how long the result is. **Same as source** uses the source's average FPS for variable-frame-rate inputs.
+Open the GitHub Pages site, choose a video, pick a sort, and click **Sort video**. Enter a positive number for output FPS and playback speed. Decimals work for both, such as `29.97` FPS and `2.5`× speed. Leave FPS blank to use the source's average FPS. Speed defaults to `1`×, and values below `1` slow the video down.
 
 The page reads the selected file locally and exports a silent MP4 when H.264 encoding is available, with WebM as a fallback. Start with a short H.264 MP4 in Chrome or Edge. The browser page uses WebCodecs and loads a pinned version of [Mediabunny](https://mediabunny.dev/) from jsDelivr. It needs HTTPS or localhost, and it caps output dimensions at 1280×720. Use the Python version for long or high-resolution inputs.
 
