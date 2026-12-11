@@ -30,7 +30,7 @@ def positive_number(value):
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Sort a video by brightness or yellow and save a silent video.")
+    parser = argparse.ArgumentParser(description="Sort video frames by brightness, yellow, or blue.")
     parser.add_argument("input", type=Path)
     parser.add_argument("output", type=Path)
     parser.add_argument("--sort", choices=METRICS, default="brightness")

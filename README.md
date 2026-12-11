@@ -1,6 +1,6 @@
 # Frame Sorter
 
-Make a silent video with its frames reordered from darkest to brightest or from least to most yellow. This is a portable version of the scoring and rendering workflow used for the Shrek and Bee Movie edits. Supply a video file of your own.
+Make a silent video with its frames reordered by brightness, yellow, or blue. This is a portable version of the scoring and rendering workflow used for the Shrek and Bee Movie edits. Supply a video file of your own.
 
 ## Browser
 
@@ -41,6 +41,12 @@ Least to most yellow, 60 fps, twice as fast:
 python -m frame_sorter input.mp4 yellow.mp4 --sort yellow --fps 60 --speed 2
 ```
 
+Least to most blue at the source FPS and runtime:
+
+```sh
+python -m frame_sorter input.mp4 blue.mp4 --sort blue
+```
+
 Use `--duration` instead of `--speed` to specify output seconds. Use `--end` to stop reading at a source timestamp, in seconds. Run `python -m frame_sorter --help` for the options.
 
 Compressed MP4 is the Python default. To preserve the selected frames at their original decoded dimensions, export a lossless RGB PNG MOV:
@@ -53,7 +59,7 @@ Lossless export preserves the RGB values produced during decoding and conversion
 
 ## How it works
 
-1. `frame_sorter/analysis.py` decodes the video in presentation order using 64×36 RGB proxies. `metrics.py` averages either BT.709 luma or `max(min(R, G) - B, 0)` across each proxy.
+1. `frame_sorter/analysis.py` decodes the video in presentation order using 64×36 RGB proxies. `metrics.py` averages the pixel scores across each proxy. Brightness uses BT.709 luma, yellow uses `max(min(R, G) - B, 0)`, and blue uses `max(B - max(R, G), 0)`.
 2. `frame_sorter/timeline.py` ranks the scores, keeps the input order for ties, and picks evenly spaced ranks for the requested output FPS and length. A shorter result may drop frames. A higher frame count may repeat frames.
 3. `frame_sorter/encoding.py` extracts the chosen frames at output resolution and gives FFmpeg the reordered image sequence to encode. The Python and browser versions both export silent video.
 

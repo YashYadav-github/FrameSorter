@@ -10,7 +10,7 @@
 <body>
   <main>
     <h1>Frame Sorter</h1>
-    <p>Reorder the frames in a video by brightness or yellow.</p>
+    <p>Reorder the frames in a video by brightness, yellow, or blue.</p>
     <form id="sort-form">
       <label for="video-file">Video file</label>
       <input id="video-file" type="file" accept="video/*,.mkv,.mp4,.mov,.webm" required>
@@ -19,6 +19,7 @@
           <select id="metric">
             <option value="brightness">Brightness (dark to bright)</option>
             <option value="yellow">Yellow (least to most)</option>
+            <option value="blue">Blue (least to most)</option>
           </select>
         </label>
         <label>Output FPS

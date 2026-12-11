@@ -13,4 +13,9 @@ def yellow(frames):
     return np.maximum(np.minimum(red, green) - blue, 0).mean(axis=(1, 2))
 
 
-METRICS = {"brightness": brightness, "yellow": yellow}
+def blue(frames):
+    red, green, blue_channel = np.moveaxis(frames.astype(np.int16), -1, 0)
+    return np.maximum(blue_channel - np.maximum(red, green), 0).mean(axis=(1, 2))
+
+
+METRICS = {"brightness": brightness, "yellow": yellow, "blue": blue}
